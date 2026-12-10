@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_id": "pfii-legal-kg-v1.0.0",
+  "title": "PFII Court Legal Knowledge Graph & Data Schema",
+  "status": "PROPOSED_FOR_VALIDATION",
+  "generated_date": "2026-12-10",
+  "design_principles": [
+    "Stable UUID/URN identifiers for all legal instruments, provisions, cases, and holdings",
+    "Mandatory provenance (source_id, source_url, verification_status, access_date)",
+    "Temporal validity (effective_from, effective_to, superseded_by)",
+    "Strict separation of binding Indonesian law (LAW_IN_FORCE) from international benchmarks (INTERNATIONAL_BENCHMARK) and research hypotheses"
+  ],
+  "node_types": {
+    "LegalInstrument": {
+      "required": ["instrument_id", "title", "jurisdiction", "authority", "status", "effective_from", "source_url"],
+      "properties": {
+        "instrument_id": { "type": "string", "pattern": "^LKG-INST-[A-Z0-9-]+$" },
+        "title": { "type": "string" },
+        "jurisdiction": { "type": "string", "enum": ["ID_NATIONAL", "ID_PFII", "INTL_STANDARD", "FOREIGN_BENCHMARK"] },
+        "authority": { "type": "string" },
+        "status": { "type": "string", "enum": ["LAW_IN_FORCE", "REGULATION_ISSUED", "DRAFT_REGULATION", "PROPOSED_POLICY", "INTERNATIONAL_BENCHMARK"] },
+        "effective_from": { "type": "string", "format": "date" },
+        "effective_to": { "type": ["string", "null"], "format": "date" },
+        "source_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "ArticleProvision": {
+      "required": ["provision_id", "instrument_id", "article_ref", "text_id", "verification_status"],
+      "properties": {
+        "provision_id": { "type": "string", "pattern": "^LKG-PROV-[A-Z0-9-]+$" },
+        "instrument_id": { "type": "string" },
+        "article_ref": { "type": "string" },
+        "text_id": { "type": "string" },
+        "text_en": { "type": ["string", "null"] },
+        "lex_specialis_flag": { "type": "boolean" },
+        "verification_status": { "type": "string" }
+      }
+    },
+    "Case": {
+      "required": ["case_id", "docket_number", "tier", "track", "filing_date", "confidentiality_level"],
+      "properties": {
+        "case_id": { "type": "string" },
+        "docket_number": { "type": "string" },
+        "tier": { "type": "string", "enum": ["FIRST_INSTANCE", "APPELLATE", "NARROW_CASSATION_MA"] },
+        "track": { "type": "string", "enum": ["FAST", "SUMMARY", "ORDINARY", "INSOLVENCY", "REGULATORY_REVIEW", "ARBITRAL_ENFORCEMENT"] },
+        "filing_date": { "type": "string", "format": "date" },
+        "confidentiality_level": { "type": "string", "enum": ["PUBLIC_ANONYMIZED", "PARTIAL_REDACTED", "SEALED_CONFIDENTIAL"] }
+      }
+    },
+    "Party": {
+      "required": ["party_id", "party_role", "entity_type", "pfii_registered"],
+      "properties": {
+        "party_id": { "type": "string" },
+        "party_role": { "type": "string", "enum": ["CLAIMANT", "RESPONDENT", "INTERVENOR", "REGULATOR"] },
+        "entity_type": { "type": "string", "enum": ["INDIVIDUAL", "CORPORATE", "TRUST_SPV", "FAMILY_OFFICE", "STATE_ORGAN"] },
+        "pfii_registered": { "type": "boolean" }
+      }
+    },
+    "LegalIssue": {
+      "required": ["issue_id", "domain", "summary"],
+      "properties": {
+        "issue_id": { "type": "string" },
+        "domain": { "type": "string" },
+        "summary": { "type": "string" }
+      }
+    },
+    "Claim": { "type": "object", "required": ["claim_id", "claim_type", "monetary_value_currency"] },
+    "Defense": { "type": "object", "required": ["defense_id", "defense_type"] },
+    "EvidenceCategory": {
+      "type": "object",
+      "required": ["evidence_cat_id", "category_name", "sha256_required", "admissibility_rule_ref"],
+      "properties": {
+        "evidence_cat_id": { "type": "string" },
+        "category_name": { "type": "string", "enum": ["ELECTRONIC_CONTRACT", "FINANCIAL_LEDGER", "EXPERT_REPORT", "WITNESS_STATEMENT", "REGULATORY_RECORD"] },
+        "sha256_required": { "type": "boolean" },
+        "admissibility_rule_ref": { "type": "string" }
+      }
+    },
+    "LegalPrinciple": {
+      "type": "object",
+      "required": ["principle_id", "origin_tradition", "pasal_67_basis", "provenance_url"],
+      "properties": {
+        "principle_id": { "type": "string" },
+        "origin_tradition": { "type": "string", "enum": ["INDONESIAN_CIVIL", "COMMON_LAW", "SHARIA_FINANCE", "INTL_LEX_MERCATORIA"] },
+        "pasal_67_basis": { "type": "string" },
+        "provenance_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "Holding": { "type": "object", "required": ["holding_id", "case_id", "ratio_decidendi", "precedent_status"] },
+    "Remedy": { "type": "object", "required": ["remedy_id", "remedy_type"] },
+    "Jurisdiction": { "type": "object", "required": ["jurisdiction_id", "basis_article", "arbitration_carveout_checked"] },
+    "FinancialTransaction": { "type": "object", "required": ["tx_id", "pasal_5_sector", "currency"] },
+    "JudicialReference": { "type": "object", "required": ["ref_id", "source_node_id", "target_node_id", "citation_type", "verified_by_human"] }
+  },
+  "edge_types": [
+    "CONTAINS_PROVISION (LegalInstrument -> ArticleProvision)",
+    "AMENDS / SUPERSEDES (LegalInstrument -> LegalInstrument)",
+    "INVOKES_PROVISION (Case -> ArticleProvision)",
+    "APPLIES_PRINCIPLE (Case -> LegalPrinciple)",
+    "HAS_PARTY (Case -> Party)",
+    "RAISES_ISSUE (Case -> LegalIssue)",
+    "ASSERTS_CLAIM (Party -> Claim)",
+    "ASSERTS_DEFENSE (Party -> Defense)",
+    "SUPPORTED_BY_EVIDENCE (Claim -> EvidenceCategory)",
+    "RESULTS_IN_HOLDING (Case -> Holding)",
+    "AWARDS_REMEDY (Holding -> Remedy)",
+    "ESTABLISHES_JURISDICTION (Case -> Jurisdiction)",
+    "RELATES_TO_TRANSACTION (Case -> FinancialTransaction)",
+    "CITES (Holding -> JudicialReference)"
+  ]
+}
