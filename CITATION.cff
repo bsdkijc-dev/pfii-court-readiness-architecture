@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this readiness architecture or dataset, please cite it as below."
+type: dataset
+title: "PFII Court Readiness Micro-Architecture (UU Nomor 6 Tahun 2026)"
+authors:
+  - family-names: "Mustafa"
+    given-names: "Cecep"
+    orcid: "https://orcid.org/0000-0003-0037-497X"
+date-released: "2026-12-10"
+version: "1.0.0"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/bsdkijc-dev/pfii-court-readiness-architecture"
+keywords:
+  - "Indonesia"
+  - "PFII Court"
+  - "UU 6/2026"
+  - "international commercial court"
+  - "digital court"
+  - "legal knowledge graph"
+  - "judicial readiness"
+doi: "10.34740/kaggle/dsv/23883157"
+identifiers:
+  - type: doi
+    value: "10.34740/kaggle/dsv/23883157"
+    description: "Kaggle dataset (version 1)"
+  - type: url
+    value: "https://www.kaggle.com/datasets/judicialcollege/pfii-court-readiness-architecture-uu-62026"
+preferred-citation:
+  type: dataset
+  title: "PFII Court Readiness Micro-Architecture (UU Nomor 6 Tahun 2026)"
+  authors:
+    - family-names: "Mustafa"
+      given-names: "Cecep"
+      orcid: "https://orcid.org/0000-0003-0037-497X"
+  year: 2026
+  publisher:
+    name: "Kaggle"
+  doi: "10.34740/kaggle/dsv/23883157"
